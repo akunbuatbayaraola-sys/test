@@ -1,0 +1,97 @@
+use text
+use collections
+
+#Tok
+    kind:string
+    value:string
+    line:int
+
+@empty_toks
+    [Tok "eof" "" 0] -> collections.remove_last -> back
+
+@is_digit code:int
+    code >= 48 and code <= 57 -> back
+
+@is_alpha code:int
+    code >= 65 and code <= 90 -> up
+    code >= 97 and code <= 122 -> lo
+    code == 95 -> us
+    up or lo -> ul
+    ul or us -> back
+
+@is_alnum code:int
+    code -> is_alpha -> a
+    code -> is_digit -> d
+    a or d -> back
+
+@tokenize_line line:string line_no:int
+    empty_toks -> set out
+    line -> text.trim -> trimmed
+    trimmed -> text.is_empty -> empty
+    empty
+        yes ->
+            out -> back
+    trimmed -> text.starts_with "//" -> is_comment
+    is_comment
+        yes ->
+            out -> back
+    trimmed -> text.split " " -> parts
+    parts -> loop part
+        part -> text.trim -> word
+        word -> text.is_empty -> wp_empty
+        wp_empty
+            yes ->
+                next
+        word == "->"
+            yes ->
+                Tok "arrow" "->" line_no -> tk
+                out -> collections.add tk -> out
+                next
+        word == "use"
+            yes ->
+                Tok "kw_use" "use" line_no -> tk
+                out -> collections.add tk -> out
+                next
+        word -> text.starts_with "@" -> is_at
+        is_at
+            yes ->
+                Tok "fn_decl" word line_no -> tk
+                out -> collections.add tk -> out
+                next
+        word -> text.starts_with "#" -> is_hash
+        is_hash
+            yes ->
+                Tok "type_decl" word line_no -> tk
+                out -> collections.add tk -> out
+                next
+        word -> text.starts_with "\"" -> is_str
+        is_str
+            yes ->
+                Tok "str_lit" word line_no -> tk
+                out -> collections.add tk -> out
+                next
+        word -> text.bytes -> wbytes
+        wbytes -> collections.at 0 | 0 -> first_b
+        first_b -> is_digit -> starts_num
+        starts_num
+            yes ->
+                Tok "int_lit" word line_no -> tk
+                out -> collections.add tk -> out
+                next
+        Tok "ident" word line_no -> tk
+        out -> collections.add tk -> out
+    out -> back
+
+@tokenize source:string
+    empty_toks -> set all
+    source -> text.split "\n" -> lines
+    0 -> set line_no
+    lines -> loop raw
+        line_no + 1 -> line_no
+        raw -> tokenize_line line_no -> line_toks
+        all -> collections.extend line_toks -> all
+        Tok "newline" "\n" line_no -> nl
+        all -> collections.add nl -> all
+    Tok "eof" "" line_no -> eof_tok
+    all -> collections.add eof_tok -> all
+    all -> back

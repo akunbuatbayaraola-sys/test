@@ -1,0 +1,6 @@
+{
+  "name": "FlowCode vs Rust Lab",
+  "description": "Explorer, runner, and benchmark comparison workbench for the imported FlowCode repository and Rust toolchain.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

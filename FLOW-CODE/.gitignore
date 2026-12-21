@@ -1,0 +1,9 @@
+/target/
+/dashboard/node_modules/
+/dashboard/dist/
+.env
+.env.*
+uploader.env
+/FlowCode-Spesifikasi-dan-Roadmap.md
+/GOLDENRULES.md
+/ROADMAP.md
